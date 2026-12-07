@@ -21,9 +21,12 @@ ConvenienceStore/
 │   └── ConvenienceStore.Api/
 │       ├── Controllers/          # REST API endpoints
 │       ├── Data/                 # AppDbContext (EF Core)
+│       ├── Desktop/              # Tray icon, window launcher, app paths
 │       ├── DTOs/                 # Request/response contracts
 │       ├── Models/               # Product & StockMovement entities
-│       └── Migrations/           # EF Core migrations
+│       ├── Migrations/           # EF Core migrations
+│       ├── Services/             # Solana Pay bridge client
+│       └── Assets/               # Application icon
 └── frontend/
     └── src/
         ├── components/           # Modals (product form, stock adjust, movements)
@@ -117,7 +120,39 @@ See the bridge README for demo preparation (devnet wallets, faucets, token accou
 - **StockMovement**: `Id`, `ProductId`, `Type` (`In`, `Out`, `Adjustment`),
   `QuantityChange`, `StockAfter`, `Reason`, `CreatedAt`
 
-## Getting Started
+## Windows app and installer
+
+The store computer runs a single `.exe` that hosts the API and serves the built
+frontend at `http://127.0.0.1:5200`. No .NET, Node.js or terminal is needed there.
+
+Build everything on the developer machine with one command:
+
+```powershell
+.\release.ps1 -Version 1.0.0
+```
+
+The script builds the frontend, copies `frontend/dist` into the backend `wwwroot`,
+publishes a self-contained single-file `win-x64` executable, and compiles the
+installer with Inno Setup. Result: `dist\MPConveniencia-Setup-1.0.0.exe`.
+
+Installer behavior:
+
+- installs per user in `%LOCALAPPDATA%\Programs\MPConveniencia` (no admin rights);
+- creates Desktop and Start Menu shortcuts;
+- starts with Windows (checked by default);
+- opens the system in an app-mode browser window (Edge or Chrome, no address bar);
+- keeps running in the notification area, with "Abrir sistema" and "Sair";
+- stores the database and `app.log` in `%LOCALAPPDATA%\MPConveniencia\data`;
+- on uninstall, asks whether to delete all data as well.
+
+Inno Setup 6 is only required on the developer machine:
+https://jrsoftware.org/isinfo.php
+
+The published build disables Solana Pay by default (`SolanaPayBridge:Enabled =
+false` in `appsettings.json`). It stays enabled during development
+(`appsettings.Development.json`).
+
+## Getting Started (development)
 
 ### Prerequisites
 

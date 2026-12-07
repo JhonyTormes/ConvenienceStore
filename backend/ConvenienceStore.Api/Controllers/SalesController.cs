@@ -9,7 +9,10 @@ namespace ConvenienceStore.Api.Controllers;
 
 [ApiController]
 [Route("api/sales")]
-public class SalesController(AppDbContext db, SolanaPayBridgeClient solanaPay) : ControllerBase
+public class SalesController(
+    AppDbContext db,
+    SolanaPayBridgeClient solanaPay,
+    IConfiguration configuration) : ControllerBase
 {
     private const int SolanaPayId = 4;
 
@@ -18,6 +21,10 @@ public class SalesController(AppDbContext db, SolanaPayBridgeClient solanaPay) :
     {
         if (request.Items.Count == 0)
             return BadRequest(new { message = "A sale must have at least one item." });
+
+        if (request.PaymentMethodId == SolanaPayId &&
+            !configuration.GetValue<bool>("SolanaPayBridge:Enabled"))
+            return BadRequest(new { message = "O pagamento com Solana Pay não está disponível." });
 
         var paymentMethod = await db.PaymentMethods
             .AsNoTracking()

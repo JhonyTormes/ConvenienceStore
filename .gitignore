@@ -1,3 +1,5 @@
 AGENTS.md
 *.log
 .vs/
+dist/
+backend/ConvenienceStore.Api/wwwroot/

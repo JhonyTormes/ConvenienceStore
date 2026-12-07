@@ -8,12 +8,17 @@ namespace ConvenienceStore.Api.Controllers;
 
 [ApiController]
 [Route("api/payment-methods")]
-public class PaymentMethodsController(AppDbContext db) : ControllerBase
+public class PaymentMethodsController(AppDbContext db, IConfiguration configuration) : ControllerBase
 {
+    private const int SolanaPayId = 4;
+
     [HttpGet]
     public async Task<ActionResult<List<PaymentMethodResponse>>> GetAll([FromQuery] bool activeOnly = false)
     {
         var query = db.PaymentMethods.AsNoTracking();
+
+        if (!configuration.GetValue<bool>("SolanaPayBridge:Enabled"))
+            query = query.Where(pm => pm.Id != SolanaPayId);
 
         if (activeOnly)
             query = query.Where(pm => pm.IsActive);
