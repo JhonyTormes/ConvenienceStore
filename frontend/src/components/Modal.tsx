@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 
 interface ModalProps {
   title: string
@@ -7,9 +7,13 @@ interface ModalProps {
 }
 
 export default function Modal({ title, onClose, children }: ModalProps) {
+  function closeOnBackdrop(event: PointerEvent<HTMLDivElement>) {
+    if (event.button === 0 && event.target === event.currentTarget) onClose()
+  }
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay" onPointerDown={closeOnBackdrop}>
+      <div className="modal">
         <div className="modal-header">
           <h2>{title}</h2>
           <button type="button" className="btn-close" onClick={onClose} aria-label="Close">
