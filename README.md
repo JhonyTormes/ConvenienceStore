@@ -10,6 +10,7 @@ products, adjust stock levels, and review the full history of stock movements.
 | Backend  | ASP.NET Core Web API (.NET 9)                     |
 | Database | SQLite via Entity Framework Core                  |
 | Frontend | React 19, TypeScript, Vite                        |
+| Updates  | Velopack + GitHub Releases                        |
 | Linting  | oxlint                                            |
 
 ## Project Structure
@@ -17,11 +18,12 @@ products, adjust stock levels, and review the full history of stock movements.
 ```
 ConvenienceStore/
 ├── ConvenienceStore.slnx         # Solution file
+├── .github/workflows/            # Release pipeline (tag vX.Y.Z)
 ├── backend/
 │   └── ConvenienceStore.Api/
 │       ├── Controllers/          # REST API endpoints
 │       ├── Data/                 # AppDbContext (EF Core)
-│       ├── Desktop/              # Tray icon, window launcher, app paths
+│       ├── Desktop/              # Tray, window launcher, auto-update, paths
 │       ├── DTOs/                 # Request/response contracts
 │       ├── Models/               # Product & StockMovement entities
 │       ├── Migrations/           # EF Core migrations
@@ -120,33 +122,72 @@ See the bridge README for demo preparation (devnet wallets, faucets, token accou
 - **StockMovement**: `Id`, `ProductId`, `Type` (`In`, `Out`, `Adjustment`),
   `QuantityChange`, `StockAfter`, `Reason`, `CreatedAt`
 
-## Windows app and installer
+## Windows app and automatic updates
 
-The store computer runs a single `.exe` that hosts the API and serves the built
-frontend at `http://127.0.0.1:5200`. No .NET, Node.js or terminal is needed there.
+The store computer runs the app installed by **Velopack**. It hosts the API and
+serves the built frontend at `http://127.0.0.1:5200`. No .NET, Node.js or
+terminal is needed there.
 
-Build everything on the developer machine with one command:
+### First install
+
+Download `MPConvenienciaApp-win-Setup.exe` from the latest GitHub Release and run
+it. The installer is one-click (no wizard) and:
+
+- installs per user in `%LOCALAPPDATA%\MPConvenienciaApp` (no admin rights);
+- creates Desktop and Start Menu shortcuts;
+- enables start with Windows on first run;
+- opens the system in an app-mode browser window (Edge or Chrome, no address bar);
+- keeps running in the notification area, with "Abrir sistema", "Verificar
+  atualizações" and "Sair";
+- stores the database and `app.log` in `%LOCALAPPDATA%\MPConveniencia\data`.
+
+### Publishing an update
+
+The update source is the repository's GitHub Releases
+(`https://github.com/JhonyTormes/ConvenienceStore`). Publish a new version by
+pushing a tag:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The `Release` workflow builds the frontend and backend on `windows-latest`, packs
+with Velopack and publishes the GitHub Release. The installed app:
+
+- checks for updates once a day in the background;
+- applies a downloaded update on the next start, silently, before opening the
+  window;
+- never restarts during the day while the store is using it.
+
+The tray menu also has **Verificar atualizações** for an immediate check and
+restart.
+
+### Local packaging
+
+Install the Velopack CLI once and run the release script:
 
 ```powershell
+dotnet tool install -g vpk --version 1.2.161
 .\release.ps1 -Version 1.0.0
 ```
 
-The script builds the frontend, copies `frontend/dist` into the backend `wwwroot`,
-publishes a self-contained single-file `win-x64` executable, and compiles the
-installer with Inno Setup. Result: `dist\MPConveniencia-Setup-1.0.0.exe`.
+The output is written to `dist\Releases`:
 
-Installer behavior:
+- `MPConvenienciaApp-win-Setup.exe` — installer;
+- `MPConvenienciaApp-1.0.0-full.nupkg` — full update package;
+- `releases.win.json` — update feed.
 
-- installs per user in `%LOCALAPPDATA%\Programs\MPConveniencia` (no admin rights);
-- creates Desktop and Start Menu shortcuts;
-- starts with Windows (checked by default);
-- opens the system in an app-mode browser window (Edge or Chrome, no address bar);
-- keeps running in the notification area, with "Abrir sistema" and "Sair";
-- stores the database and `app.log` in `%LOCALAPPDATA%\MPConveniencia\data`;
-- on uninstall, asks whether to delete all data as well.
+For testing updates without publishing, set the `MPCONVENIENCIA_UPDATE_SOURCE`
+environment variable to a local folder containing the Velopack release files
+(e.g. `dist\Releases`) before starting the installed app.
 
-Inno Setup 6 is only required on the developer machine:
-https://jrsoftware.org/isinfo.php
+### Data and uninstall
+
+The database is never inside the install folder, so updates do not touch it.
+Uninstalling removes only the program; the data in
+`%LOCALAPPDATA%\MPConveniencia` is preserved and can be reused on a future
+install.
 
 The published build disables Solana Pay by default (`SolanaPayBridge:Enabled =
 false` in `appsettings.json`). It stays enabled during development
@@ -157,7 +198,7 @@ false` in `appsettings.json`). It stays enabled during development
 ### Prerequisites
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Node.js](https://nodejs.org/) (18+)
+- [Node.js](https://nodejs.org/) (20+)
 
 ### 1. Backend
 
@@ -166,9 +207,10 @@ cd backend/ConvenienceStore.Api
 dotnet run
 ```
 
-The API starts at `http://localhost:5200`. Database migrations are applied
+The API starts at `http://127.0.0.1:5200`. Database migrations are applied
 automatically on startup (`conveniencestore.db`). The OpenAPI document is
-available at `/openapi` in development.
+available at `/openapi` in development. When running from `bin/Debug`, the
+automatic updater is ignored because the app is not a Velopack installation.
 
 ### 2. Frontend
 
@@ -179,7 +221,7 @@ npm run dev
 ```
 
 The app runs at `http://localhost:5173` and proxies `/api` requests to the
-backend at `http://localhost:5200`.
+backend at `http://127.0.0.1:5200`.
 
 ## Available Scripts (frontend)
 

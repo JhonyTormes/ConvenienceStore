@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from tag
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag invalida: $GITHUB_REF_NAME (esperado vX.Y.Z)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Lint and build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+
+      - name: Copy frontend to wwwroot
+        shell: pwsh
+        run: |
+          Remove-Item backend/ConvenienceStore.Api/wwwroot -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force backend/ConvenienceStore.Api/wwwroot | Out-Null
+          Copy-Item frontend/dist/* backend/ConvenienceStore.Api/wwwroot -Recurse -Force
+
+      - name: Publish application
+        run: >
+          dotnet publish backend/ConvenienceStore.Api/ConvenienceStore.Api.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:DebugType=None -p:DebugSymbols=false
+          -p:Version=${{ steps.version.outputs.version }}
+          -o publish
+
+      - name: Clean publish output
+        shell: pwsh
+        run: |
+          Remove-Item publish/appsettings.Development.json -ErrorAction SilentlyContinue
+          Remove-Item publish/web.config -ErrorAction SilentlyContinue
+          Remove-Item publish/*.staticwebassets.endpoints.json -ErrorAction SilentlyContinue
+          Get-ChildItem publish -Recurse -File -Include *.pdb,*.br,*.gz | Remove-Item -Force
+
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Download previous release
+        continue-on-error: true
+        run: >
+          vpk download github
+          --repoUrl https://github.com/${{ github.repository }}
+          --token ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pack with Velopack
+        run: >
+          vpk pack
+          --packId MPConvenienciaApp
+          --packVersion ${{ steps.version.outputs.version }}
+          --packDir publish
+          --mainExe MPConveniencia.exe
+          --packTitle "MP Conveniência"
+          --icon backend/ConvenienceStore.Api/Assets/app.ico
+          --runtime win-x64
+          --outputDir Releases
+
+      - name: Publish GitHub Release
+        run: >
+          vpk upload github
+          --repoUrl https://github.com/${{ github.repository }}
+          --token ${{ secrets.GITHUB_TOKEN }}
+          --publish
+          --releaseName "MP Conveniência ${{ steps.version.outputs.version }}"
+          --tag v${{ steps.version.outputs.version }}

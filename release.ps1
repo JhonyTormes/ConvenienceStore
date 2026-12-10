@@ -1,9 +1,11 @@
-param(
+﻿param(
     [string]$Version = "1.0.0",
-    [switch]$SkipInstaller
+    [switch]$SkipPack
 )
 
 $ErrorActionPreference = "Stop"
+
+$VpkVersion = "1.2.161"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $frontendDir = Join-Path $root "frontend"
@@ -11,7 +13,7 @@ $backendProject = Join-Path $root "backend\ConvenienceStore.Api\ConvenienceStore
 $backendDir = Split-Path -Parent $backendProject
 $wwwroot = Join-Path $backendDir "wwwroot"
 $publishDir = Join-Path $root "dist\MPConveniencia"
-$setupFile = Join-Path $root "dist\MPConveniencia-Setup-$Version.exe"
+$releasesDir = Join-Path $root "dist\Releases"
 
 function Invoke-Native {
     param(
@@ -44,7 +46,7 @@ if (Test-Path $wwwroot) {
 New-Item -ItemType Directory -Path $wwwroot -Force | Out-Null
 Copy-Item (Join-Path $frontendDir "dist\*") $wwwroot -Recurse -Force
 
-Write-Host "==> 3/4 Publicando o executavel (.NET self-contained)"
+Write-Host "==> 3/4 Publicando a aplicacao (.NET self-contained)"
 if (Test-Path $publishDir) {
     Remove-Item $publishDir -Recurse -Force
 }
@@ -54,9 +56,6 @@ Invoke-Native "dotnet" @(
     "-c", "Release",
     "-r", "win-x64",
     "--self-contained", "true",
-    "-p:PublishSingleFile=true",
-    "-p:IncludeNativeLibrariesForSelfExtract=true",
-    "-p:EnableCompressionInSingleFile=true",
     "-p:DebugType=None",
     "-p:DebugSymbols=false",
     "-p:Version=$Version",
@@ -80,43 +79,39 @@ foreach ($name in $devFiles) {
 # Variantes comprimidas geradas pelo SDK nao sao usadas por UseStaticFiles.
 Get-ChildItem $publishDir -Recurse -File -Include *.br, *.gz | Remove-Item -Force
 
-if ($SkipInstaller) {
-    Write-Host "Executavel pronto em: $publishDir"
+if ($SkipPack) {
+    Write-Host "Aplicacao publicada em: $publishDir"
     exit 0
 }
 
-Write-Host "==> 4/4 Gerando o instalador (Inno Setup)"
+Write-Host "==> 4/4 Empacotando com Velopack"
 
-$programFilesX86 = [Environment]::GetFolderPath("ProgramFilesX86")
-$programFiles = [Environment]::GetFolderPath("ProgramFiles")
-$localAppData = [Environment]::GetFolderPath("LocalApplicationData")
-
-$iscc = @(
-    (Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"),
-    (Join-Path $programFiles "Inno Setup 6\ISCC.exe"),
-    (Join-Path $localAppData "Programs\Inno Setup 6\ISCC.exe")
-) | Where-Object { Test-Path $_ } | Select-Object -First 1
-
-if (-not $iscc) {
-    $command = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue
-    if ($command) {
-        $iscc = $command.Source
-    }
-}
-
-if (-not $iscc) {
-    Write-Warning "Inno Setup 6 nao encontrado."
-    Write-Warning "Baixe em https://jrsoftware.org/isinfo.php e execute este script novamente."
-    Write-Host "Executavel pronto em: $publishDir"
+$vpk = Get-Command "vpk" -ErrorAction SilentlyContinue
+if (-not $vpk) {
+    Write-Warning "Velopack CLI (vpk) nao encontrado."
+    Write-Warning "Instale com: dotnet tool install -g vpk --version $VpkVersion"
+    Write-Host "Aplicacao publicada em: $publishDir"
     exit 0
 }
 
-Invoke-Native $iscc @("/DAppVersion=$Version", "installer.iss") $root
-
-if (-not (Test-Path $setupFile)) {
-    throw "O instalador nao foi gerado em $setupFile"
+if (Test-Path $releasesDir) {
+    Remove-Item $releasesDir -Recurse -Force
 }
 
-$sizeMb = [math]::Round((Get-Item $setupFile).Length / 1MB, 1)
+Invoke-Native $vpk.Source @(
+    "pack",
+    "--packId", "MPConvenienciaApp",
+    "--packVersion", $Version,
+    "--packDir", $publishDir,
+    "--mainExe", "MPConveniencia.exe",
+    "--packTitle", "MP Conveniência",
+    "--icon", (Join-Path $backendDir "Assets\app.ico"),
+    "--runtime", "win-x64",
+    "--outputDir", $releasesDir
+) $root
+
 Write-Host ""
-Write-Host "Instalador criado: $setupFile ($sizeMb MB)"
+Write-Host "Pacotes gerados em: $releasesDir"
+Get-ChildItem $releasesDir -File | ForEach-Object {
+    Write-Host ("  {0} ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB))
+}

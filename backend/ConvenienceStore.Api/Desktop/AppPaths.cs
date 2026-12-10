@@ -12,6 +12,10 @@ public static class AppPaths
 
     public static string LogFile { get; } = Path.Combine(Root, "app.log");
 
+    public static string LastUpdateCheckFile { get; } = Path.Combine(Root, "last-update-check.txt");
+
+    public static string StartupConfiguredFile { get; } = Path.Combine(Root, "startup-configured.txt");
+
     public static string BrowserProfile { get; } = Path.Combine(Root, "browser");
 
     public static void EnsureCreated()

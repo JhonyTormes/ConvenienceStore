@@ -5,6 +5,7 @@ using ConvenienceStore.Api.Data;
 using ConvenienceStore.Api.Desktop;
 using ConvenienceStore.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Velopack;
 
 namespace ConvenienceStore.Api;
 
@@ -16,7 +17,20 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        VelopackApp.Build()
+            .SetAutoApplyOnStartup(false)
+            .OnFirstRun(_ => StartupRegistration.EnsureConfigured())
+            .OnBeforeUninstallFastCallback(_ =>
+            {
+                StartupRegistration.SetEnabled(false);
+                StartupRegistration.ClearConfiguredMarker();
+            })
+            .Run();
+
         AppPaths.EnsureCreated();
+
+        if (UpdateService.IsInstalled)
+            StartupRegistration.EnsureConfigured();
 #if DEBUG
         AppLog.Start(captureConsole: false);
 #else
@@ -35,6 +49,9 @@ public static class Program
 
         try
         {
+            if (UpdateService.ApplyPendingAtStartup(args))
+                return;
+
             if (IsPortInUse(Port))
             {
                 AppLog.Write($"Porta {Port} já está em uso. Abrindo a janela existente.");
@@ -46,9 +63,11 @@ public static class Program
             app.Start();
             AppLog.Write($"Servidor iniciado em {WindowLauncher.Url}.");
 
+            _ = Task.Run(UpdateService.CheckInBackgroundAsync);
+
             OpenWindow(startHidden);
 
-            Application.Run(new TrayContext());
+            Application.Run(new TrayContext(() => UpdateService.CheckInteractiveAsync(args)));
 
             app.StopAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             AppLog.Write("Encerrado.");

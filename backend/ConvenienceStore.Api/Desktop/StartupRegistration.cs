@@ -32,4 +32,33 @@ public static class StartupRegistration
             key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
     }
+
+    public static void EnsureConfigured()
+    {
+        try
+        {
+            if (File.Exists(AppPaths.StartupConfiguredFile))
+                return;
+
+            Directory.CreateDirectory(AppPaths.Root);
+            SetEnabled(true);
+            File.WriteAllText(AppPaths.StartupConfiguredFile, DateTime.UtcNow.ToString("O"));
+        }
+        catch
+        {
+            // Ignorado de propósito.
+        }
+    }
+
+    public static void ClearConfiguredMarker()
+    {
+        try
+        {
+            File.Delete(AppPaths.StartupConfiguredFile);
+        }
+        catch
+        {
+            // Ignorado de propósito.
+        }
+    }
 }
