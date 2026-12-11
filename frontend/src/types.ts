@@ -113,3 +113,41 @@ export interface UpdateCustomerRequest {
   cpf?: string
   phone?: string
 }
+
+export interface CashClosingPayment {
+  paymentMethodId: number
+  paymentMethodName: string
+  salesCount: number
+  total: number
+}
+
+export interface CashClosingPreview {
+  periodStart: string
+  periodEnd: string
+  hasPreviousClosing: boolean
+  salesCount: number
+  canceledSalesCount: number
+  totalSales: number
+  cashSales: number
+  suggestedCashFund: number
+  payments: CashClosingPayment[]
+}
+
+export interface CashClosing {
+  id: number
+  periodStart: string
+  periodEnd: string
+  salesCount: number
+  canceledSalesCount: number
+  totalSales: number
+  cashSales: number
+  cashFund: number
+  cashCounted?: number | null
+  cashDifference?: number | null
+  payments: CashClosingPayment[]
+}
+
+export interface CreateCashClosingRequest {
+  cashFund: number
+  cashCounted?: number | null
+}

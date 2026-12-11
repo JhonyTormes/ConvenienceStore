@@ -11,6 +11,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<SaleItem> SaleItems => Set<SaleItem>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
+    public DbSet<CashClosing> CashClosings => Set<CashClosing>();
+    public DbSet<CashClosingPayment> CashClosingPayments => Set<CashClosingPayment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -67,6 +69,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 new PaymentMethod { Id = 2, Name = "Cartão", IsActive = true, DisplayOrder = 2 },
                 new PaymentMethod { Id = 3, Name = "Pix", IsActive = true, DisplayOrder = 3 },
                 new PaymentMethod { Id = 4, Name = "Solana Pay", IsActive = true, DisplayOrder = 4 });
+        });
+
+        modelBuilder.Entity<CashClosing>(entity =>
+        {
+            entity.Property(c => c.TotalSales).HasColumnType("decimal(18,2)");
+            entity.Property(c => c.CashSales).HasColumnType("decimal(18,2)");
+            entity.Property(c => c.CashFund).HasColumnType("decimal(18,2)");
+            entity.Property(c => c.CashCounted).HasColumnType("decimal(18,2)");
+            entity.Property(c => c.CashDifference).HasColumnType("decimal(18,2)");
+            entity.HasMany(c => c.Payments)
+                .WithOne(p => p.CashClosing)
+                .HasForeignKey(p => p.CashClosingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(c => c.PeriodEnd);
+        });
+
+        modelBuilder.Entity<CashClosingPayment>(entity =>
+        {
+            entity.Property(p => p.PaymentMethodName).IsRequired();
+            entity.Property(p => p.Total).HasColumnType("decimal(18,2)");
         });
     }
 }

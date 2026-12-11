@@ -1,5 +1,8 @@
 import type {
   AdjustStockRequest,
+  CashClosing,
+  CashClosingPreview,
+  CreateCashClosingRequest,
   CreateCustomerRequest,
   CreatePaymentMethodRequest,
   CreateProductRequest,
@@ -111,4 +114,16 @@ export const api = {
 
   deletePaymentMethod: (id: number) =>
     request<void>(`/payment-methods/${id}`, { method: 'DELETE' }),
+
+  getCashClosingPreview: () =>
+    request<CashClosingPreview>('/cash-closings/preview'),
+
+  createCashClosing: (data: CreateCashClosingRequest) =>
+    request<CashClosing>('/cash-closings', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  getCashClosings: (limit = 20) =>
+    request<CashClosing[]>(`/cash-closings?limit=${limit}`),
 }

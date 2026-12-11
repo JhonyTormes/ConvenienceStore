@@ -15,7 +15,76 @@ namespace ConvenienceStore.Api.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.19");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.23");
+
+            modelBuilder.Entity("ConvenienceStore.Api.Models.CashClosing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CanceledSalesCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("CashCounted")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CashDifference")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashFund")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CashSales")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SalesCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("TotalSales")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PeriodEnd");
+
+                    b.ToTable("CashClosings");
+                });
+
+            modelBuilder.Entity("ConvenienceStore.Api.Models.CashClosingPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CashClosingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PaymentMethodId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PaymentMethodName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SalesCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashClosingId");
+
+                    b.ToTable("CashClosingPayments");
+                });
 
             modelBuilder.Entity("ConvenienceStore.Api.Models.Customer", b =>
                 {
@@ -246,6 +315,17 @@ namespace ConvenienceStore.Api.Migrations
                     b.ToTable("StockMovements");
                 });
 
+            modelBuilder.Entity("ConvenienceStore.Api.Models.CashClosingPayment", b =>
+                {
+                    b.HasOne("ConvenienceStore.Api.Models.CashClosing", "CashClosing")
+                        .WithMany("Payments")
+                        .HasForeignKey("CashClosingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CashClosing");
+                });
+
             modelBuilder.Entity("ConvenienceStore.Api.Models.Sale", b =>
                 {
                     b.HasOne("ConvenienceStore.Api.Models.PaymentMethod", "PaymentMethod")
@@ -277,6 +357,11 @@ namespace ConvenienceStore.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ConvenienceStore.Api.Models.CashClosing", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("ConvenienceStore.Api.Models.Product", b =>

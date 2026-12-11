@@ -52,6 +52,17 @@ ConvenienceStore/
 - Records every change as a `StockMovement` with quantity change, resulting
   stock, and optional reason
 
+### Sales
+- Create sales with multiple items and payment methods
+- Cancel a sale and return its items to stock
+- View sale history with details
+
+### Cash closing
+- Summary of sales since the last closing, grouped by payment method
+- Cash count with change fund, expected drawer amount, and difference
+- Closing history with the payment breakdown saved at closing time
+- Sales are not blocked after closing; the next period starts at the closing time
+
 ### History
 - Global stock movement history (most recent first)
 - Per-product movement history
@@ -87,6 +98,14 @@ ConvenienceStore/
 
 Payment methods: `1` = Cash, `2` = Card, `3` = Pix, `4` = Solana Pay (USDC).
 
+### Cash Closings
+
+| Method | Endpoint                        | Description                                             |
+| ------ | ------------------------------- | ------------------------------------------------------- |
+| `GET`  | `/api/cash-closings/preview`    | Summary of sales since the last closing                 |
+| `POST` | `/api/cash-closings`            | Close the cash register and save the summary            |
+| `GET`  | `/api/cash-closings`            | List closings (`?limit=`) with their payment breakdown  |
+
 ## Solana Pay Integration
 
 Sales can be paid with **Solana Pay** (payment method `4`). This requires the
@@ -121,6 +140,9 @@ See the bridge README for demo preparation (devnet wallets, faucets, token accou
   `CreatedAt`, `UpdatedAt`
 - **StockMovement**: `Id`, `ProductId`, `Type` (`In`, `Out`, `Adjustment`),
   `QuantityChange`, `StockAfter`, `Reason`, `CreatedAt`
+- **CashClosing**: `Id`, `PeriodStart`, `PeriodEnd`, `SalesCount`,
+  `CanceledSalesCount`, `TotalSales`, `CashSales`, `CashFund`, `CashCounted`,
+  `CashDifference`, and a snapshot of payments per method
 
 ## Windows app and automatic updates
 
