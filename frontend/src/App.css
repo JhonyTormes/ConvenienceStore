@@ -206,6 +206,28 @@ nav {
   color: var(--text);
 }
 
+.link-label {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-label:hover {
+  color: var(--primary-hover);
+}
+
+.link-label:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -774,6 +796,18 @@ nav {
   gap: 16px;
   max-width: 900px;
   margin: 0 auto;
+}
+
+.closing-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.closing-toolbar-title h2 {
+  font-size: 18px;
+  margin: 0;
 }
 
 .closing-card {

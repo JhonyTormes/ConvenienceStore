@@ -133,7 +133,7 @@ function ClosingDetails({ closing }: { closing: CashClosing }) {
   )
 }
 
-export default function CashClosingPage() {
+export default function CashClosingPage({ onBack }: { onBack: () => void }) {
   const [preview, setPreview] = useState<CashClosingPreview | null>(null)
   const [history, setHistory] = useState<CashClosing[]>([])
   const [cashFund, setCashFund] = useState('')
@@ -194,21 +194,7 @@ export default function CashClosingPage() {
       setConfirmOpen(false)
       setClosed(closing)
       setCashCounted('')
-      setCashFund(String(closing.cashFund))
       setSaving(false)
-      setHistory((current) => [closing, ...current])
-      setPreview({
-        periodStart: closing.periodEnd,
-        periodEnd: closing.periodEnd,
-        hasPreviousClosing: true,
-        salesCount: 0,
-        canceledSalesCount: 0,
-        totalSales: 0,
-        cashSales: 0,
-        suggestedCashFund: closing.cashFund,
-        payments: [],
-      })
-      await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao fechar o caixa.')
       setSaving(false)
@@ -221,7 +207,7 @@ export default function CashClosingPage() {
         <div className="sale-success-icon">✅</div>
         <h2>Caixa fechado</h2>
         <ClosingDetails closing={closed} />
-        <button className="btn btn-primary btn-big" onClick={() => setClosed(null)}>
+        <button className="btn btn-primary btn-big" onClick={onBack}>
           Concluir
         </button>
       </div>
@@ -231,7 +217,12 @@ export default function CashClosingPage() {
   return (
     <div className="closing-page">
       <div className="toolbar">
-        <h2>🔒 Fechamento de caixa</h2>
+        <div className="closing-toolbar-title">
+          <button type="button" className="btn" onClick={onBack}>
+            ← Voltar
+          </button>
+          <h2>🔒 Fechamento de caixa</h2>
+        </div>
         <button
           className="btn"
           onClick={() => {

@@ -11,11 +11,10 @@ import StockAdjustModal from './components/StockAdjustModal'
 import { formatCurrency, formatDate, movementTypeLabel, paymentMethodIcon } from './format'
 import type { Customer, PaymentMethod, Product, StockMovement } from './types'
 
-type Tab = 'pdv' | 'closing' | 'products' | 'sales' | 'movements' | 'customers' | 'payments'
+type Tab = 'pdv' | 'products' | 'sales' | 'movements' | 'customers' | 'payments'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pdv', label: '🛒 Caixa' },
-  { id: 'closing', label: '🔒 Fechar caixa' },
   { id: 'products', label: '📦 Produtos' },
   { id: 'sales', label: '🧾 Vendas' },
   { id: 'movements', label: '📊 Estoque' },
@@ -25,6 +24,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('pdv')
+  const [closingOpen, setClosingOpen] = useState(false)
   const [products, setProducts] = useState<Product[] | null>(null)
   const [movements, setMovements] = useState<StockMovement[]>([])
   const [search, setSearch] = useState('')
@@ -238,7 +238,10 @@ export default function App() {
             <button
               key={t.id}
               className={`tab ${tab === t.id ? 'tab-active' : ''}`}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id)
+                setClosingOpen(false)
+              }}
             >
               {t.label}
             </button>
@@ -247,11 +250,14 @@ export default function App() {
       </header>
 
       <main>
-        {error && tab !== 'pdv' && tab !== 'closing' && <p className="form-error">{error}</p>}
+        {error && tab !== 'pdv' && <p className="form-error">{error}</p>}
 
-        {tab === 'pdv' && <PdvPage />}
-
-        {tab === 'closing' && <CashClosingPage />}
+        {tab === 'pdv' &&
+          (closingOpen ? (
+            <CashClosingPage onBack={() => setClosingOpen(false)} />
+          ) : (
+            <PdvPage onOpenClosing={() => setClosingOpen(true)} />
+          ))}
 
         {tab === 'products' && (
           <>

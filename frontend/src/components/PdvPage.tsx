@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { formatCurrency } from '../format'
 import type { Product, Sale } from '../types'
+import Modal from './Modal'
 import PaymentModal from './PaymentModal'
 
 interface CartItem {
@@ -11,13 +12,14 @@ interface CartItem {
   quantity: number
 }
 
-export default function PdvPage() {
+export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }) {
   const [term, setTerm] = useState('')
   const [results, setResults] = useState<Product[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [error, setError] = useState<string | null>(null)
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [finishedSale, setFinishedSale] = useState<Sale | null>(null)
+  const [confirmClosingOpen, setConfirmClosingOpen] = useState(false)
   const [mode, setMode] = useState<'product' | 'quantity'>('product')
   const [pendingQuantity, setPendingQuantity] = useState(1)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -29,8 +31,8 @@ export default function PdvPage() {
   }, [])
 
   useEffect(() => {
-    if (!paymentOpen && !finishedSale) inputRef.current?.focus()
-  }, [paymentOpen, finishedSale])
+    if (!paymentOpen && !finishedSale && !confirmClosingOpen) inputRef.current?.focus()
+  }, [paymentOpen, finishedSale, confirmClosingOpen])
 
   useEffect(() => {
     function handleGlobalKey(e: KeyboardEvent) {
@@ -229,9 +231,17 @@ export default function PdvPage() {
       <section className="pdv-right">
         <div className="pdv-cart-header">
           <h2>🛒 Itens da venda</h2>
-          {cart.length > 0 && (
+          {cart.length > 0 ? (
             <button className="btn btn-small" onClick={clearCart}>
               Limpar
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="link-label"
+              onClick={() => setConfirmClosingOpen(true)}
+            >
+              🔒 Fechar caixa
             </button>
           )}
         </div>
@@ -304,6 +314,36 @@ export default function PdvPage() {
             setFinishedSale(sale)
           }}
         />
+      )}
+
+      {confirmClosingOpen && (
+        <Modal
+          title="Abrir o fechamento de caixa?"
+          onClose={() => setConfirmClosingOpen(false)}
+        >
+          <p>
+            Você vai conferir as vendas e o dinheiro. Nada será gravado até você confirmar.
+          </p>
+          <div className="form-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setConfirmClosingOpen(false)}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setConfirmClosingOpen(false)
+                onOpenClosing()
+              }}
+            >
+              Abrir fechamento
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   )
