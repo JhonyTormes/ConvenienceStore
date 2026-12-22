@@ -56,6 +56,7 @@ ConvenienceStore/
 - Create sales with multiple items and payment methods
 - Cancel a sale and return its items to stock
 - View sale history with details
+- Sales report by period, opened in a new tab as a printable HTML page with totals, payment breakdown, and products sold
 
 ### Cash closing
 - Summary of sales since the last closing, grouped by payment method
@@ -95,6 +96,12 @@ ConvenienceStore/
 | `POST` | `/api/sales` | Create a sale (decrements stock, records movements)    |
 | `GET`  | `/api/sales` | List sales (`?limit=`)                                 |
 | `GET`  | `/api/sales/{id}` | Get a single sale                                |
+
+### Reports
+
+| Method | Endpoint                          | Description                                                     |
+| ------ | --------------------------------- | --------------------------------------------------------------- |
+| `GET`  | `/api/reports/sales/print`        | Printable sales report (`?from=yyyy-MM-dd&to=yyyy-MM-dd`)       |
 
 Payment methods: `1` = Cash, `2` = Card, `3` = Pix, `4` = Solana Pay (USDC).
 

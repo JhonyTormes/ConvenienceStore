@@ -7,16 +7,18 @@ import PaymentMethodFormModal from './components/PaymentMethodFormModal'
 import PdvPage from './components/PdvPage'
 import ProductFormModal from './components/ProductFormModal'
 import SalesHistory from './components/SalesHistory'
+import SalesReport from './components/SalesReport'
 import StockAdjustModal from './components/StockAdjustModal'
 import { formatCurrency, formatDate, movementTypeLabel, paymentMethodIcon } from './format'
 import type { Customer, PaymentMethod, Product, StockMovement } from './types'
 
-type Tab = 'pdv' | 'products' | 'sales' | 'movements' | 'customers' | 'payments'
+type Tab = 'pdv' | 'products' | 'sales' | 'report' | 'movements' | 'customers' | 'payments'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pdv', label: '🛒 Caixa' },
   { id: 'products', label: '📦 Produtos' },
   { id: 'sales', label: '🧾 Vendas' },
+  { id: 'report', label: '📈 Relatório' },
   { id: 'movements', label: '📊 Estoque' },
   { id: 'customers', label: '👥 Clientes' },
   { id: 'payments', label: '💳 Pagamentos' },
@@ -322,6 +324,8 @@ export default function App() {
         )}
 
         {tab === 'sales' && <SalesHistory />}
+
+        {tab === 'report' && <SalesReport />}
 
         {tab === 'movements' && (
           <div className="movements-panel">

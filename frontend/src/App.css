@@ -788,6 +788,59 @@ nav {
   margin-top: 10px !important;
 }
 
+/* ---------- Relatório de vendas ---------- */
+
+.report-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.report-field select {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: inherit;
+  background: #fff;
+}
+
+.report-field select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  border-color: var(--primary);
+}
+
+.report-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.report-page .closing-card > .btn-primary {
+  width: 100%;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.report-hint {
+  margin-top: 10px;
+  text-align: center;
+}
+
 /* ---------- Fechamento de caixa ---------- */
 
 .closing-page {
