@@ -70,9 +70,6 @@ public class SalesController(
             if (!productById.TryGetValue(item.ProductId, out var product) || !product.IsActive)
                 return (null, $"Product {item.ProductId} was not found.");
 
-            if (product.StockQuantity < item.Quantity)
-                return (null, $"Not enough stock for '{product.Name}'.");
-
             var subtotal = product.Price * item.Quantity;
             sale.Items.Add(new SaleItem
             {
