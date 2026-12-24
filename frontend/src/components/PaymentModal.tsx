@@ -119,6 +119,18 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
 
       if (waiting) return
 
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault()
+        if (methodId === null) return
+        if (isCash) {
+          if (receivedValue >= total) submitRef.current()
+          else setReceived(total.toFixed(2))
+          return
+        }
+        submitRef.current()
+        return
+      }
+
       const target = e.target as HTMLElement
       if (target.tagName === 'INPUT') {
         if (e.key === 'Enter' && canConfirm) submitRef.current()
@@ -139,7 +151,7 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [waiting, canConfirm, onClose, activeMethods])
+  }, [waiting, canConfirm, onClose, activeMethods, methodId, isCash, receivedValue, total])
 
   if (waiting) {
     return (
@@ -241,7 +253,8 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
 
             <p className="field-hint">
               Aperte 1 a {activeMethods.length} para escolher a forma de pagamento e Enter para
-              confirmar. Em Dinheiro, digite o valor recebido.
+              confirmar. Aperte F para preencher o valor total em Dinheiro ou confirmar a venda nas
+              outras formas.
             </p>
           </>
         )}
