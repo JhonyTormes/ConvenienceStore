@@ -10,6 +10,7 @@ import SalesHistory from './components/SalesHistory'
 import SalesReport from './components/SalesReport'
 import StockAdjustModal from './components/StockAdjustModal'
 import { formatCurrency, formatDate, movementTypeLabel, paymentMethodIcon } from './format'
+import { applyTheme, getInitialTheme, saveTheme, type Theme } from './theme'
 import type { Customer, PaymentMethod, Product, StockMovement } from './types'
 
 type Tab = 'pdv' | 'products' | 'sales' | 'report' | 'movements' | 'customers' | 'payments'
@@ -25,6 +26,7 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [tab, setTab] = useState<Tab>('pdv')
   const [closingOpen, setClosingOpen] = useState(false)
   const [products, setProducts] = useState<Product[] | null>(null)
@@ -48,6 +50,11 @@ export default function App() {
 
   const loading = products === null
   const customersLoading = customers === null
+
+  useEffect(() => {
+    applyTheme(theme)
+    saveTheme(theme)
+  }, [theme])
 
   useEffect(() => {
     let cancelled = false
@@ -235,20 +242,28 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>MP Conveniência</h1>
-        <nav>
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`tab ${tab === t.id ? 'tab-active' : ''}`}
-              onClick={() => {
-                setTab(t.id)
-                setClosingOpen(false)
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        <div className="header-actions">
+          <nav>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                className={`tab ${tab === t.id ? 'tab-active' : ''}`}
+                onClick={() => {
+                  setTab(t.id)
+                  setClosingOpen(false)
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          <button
+            className="btn theme-toggle"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo escuro'}
+          </button>
+        </div>
       </header>
 
       <main>
