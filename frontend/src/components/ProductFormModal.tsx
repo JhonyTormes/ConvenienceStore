@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../api'
+import { formatDecimalInput, parseDecimal } from '../format'
 import type { Product } from '../types'
 import Modal from './Modal'
 
@@ -14,13 +15,18 @@ export default function ProductFormModal({ product, onClose, onSaved }: ProductF
   const [name, setName] = useState(product?.name ?? '')
   const [description, setDescription] = useState(product?.description ?? '')
   const [barcode, setBarcode] = useState(product?.barcode ?? '')
-  const [price, setPrice] = useState(product ? String(product.price) : '')
+  const [price, setPrice] = useState(product ? formatDecimalInput(product.price) : '')
   const [initialStock, setInitialStock] = useState('0')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    const priceValue = parseDecimal(price)
+    if (Number.isNaN(priceValue) || priceValue <= 0) {
+      setError('Digite um preço válido.')
+      return
+    }
     setError(null)
     setSaving(true)
     try {
@@ -29,14 +35,14 @@ export default function ProductFormModal({ product, onClose, onSaved }: ProductF
           name,
           description: description || undefined,
           barcode: barcode || undefined,
-          price: Number(price),
+          price: priceValue,
         })
       } else {
         await api.createProduct({
           name,
           description: description || undefined,
           barcode: barcode || undefined,
-          price: Number(price),
+          price: priceValue,
           initialStock: Number(initialStock),
         })
       }
@@ -85,11 +91,11 @@ export default function ProductFormModal({ product, onClose, onSaved }: ProductF
         <label>
           Preço *
           <input
-            type="number"
+            type="text"
+            inputMode="decimal"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            min="0.01"
-            step="0.01"
+            placeholder="Ex.: 12,50"
             required
           />
         </label>

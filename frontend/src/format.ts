@@ -7,6 +7,22 @@ export function formatCurrency(value: number): string {
   }).format(value)
 }
 
+export function parseDecimal(value: string): number {
+  const trimmed = value.trim().replace(/\s/g, '')
+  if (!trimmed) return NaN
+  if (trimmed.includes(',')) {
+    return Number(trimmed.replace(/\./g, '').replace(',', '.'))
+  }
+  return Number(trimmed)
+}
+
+export function formatDecimalInput(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value)
+}
+
 export function formatDate(value: string): string {
   return new Date(value).toLocaleString('pt-BR', {
     day: '2-digit',

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { api } from '../api'
-import { formatCurrency, paymentMethodIcon } from '../format'
+import { formatCurrency, formatDecimalInput, parseDecimal, paymentMethodIcon } from '../format'
 import type { PaymentMethod, Sale, SaleItemRequest } from '../types'
 import Modal from './Modal'
 
@@ -26,7 +26,7 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
   const isCash = methodId === 1
   const isSolana = methodId === 4
   const methodName = methods?.find((m) => m.id === methodId)?.name ?? ''
-  const receivedValue = Number(received) || 0
+  const receivedValue = parseDecimal(received) || 0
   const change = isCash ? Math.max(0, receivedValue - total) : 0
   const amountPaid = isCash ? receivedValue : total
   const canConfirm = methodId !== null && (isCash ? receivedValue >= total : true)
@@ -124,7 +124,7 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
         if (methodId === null) return
         if (isCash) {
           if (receivedValue >= total) submitRef.current()
-          else setReceived(total.toFixed(2))
+          else setReceived(formatDecimalInput(total))
           return
         }
         submitRef.current()
@@ -215,11 +215,10 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
                   Valor recebido (R$)
                   <input
                     ref={receivedRef}
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     value={received}
                     onChange={(e) => setReceived(e.target.value)}
-                    min="0"
-                    step="0.01"
                     placeholder="Digite quanto o cliente pagou"
                   />
                 </label>

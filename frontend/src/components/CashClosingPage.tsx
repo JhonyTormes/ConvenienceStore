@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
-import { formatCurrency, formatDate, paymentMethodIcon } from '../format'
+import { formatCurrency, formatDate, formatDecimalInput, parseDecimal, paymentMethodIcon } from '../format'
 import type { CashClosing, CashClosingPayment, CashClosingPreview } from '../types'
 import Modal from './Modal'
 
@@ -152,7 +152,7 @@ export default function CashClosingPage({ onBack }: { onBack: () => void }) {
           setPreview(previewData)
           setHistory(historyData)
           setCashFund((current) =>
-            current === '' ? String(previewData.suggestedCashFund) : current,
+            current === '' ? formatDecimalInput(previewData.suggestedCashFund) : current,
           )
           setError(null)
         })
@@ -169,8 +169,8 @@ export default function CashClosingPage({ onBack }: { onBack: () => void }) {
     load()
   }, [load])
 
-  const cashFundValue = Math.max(0, Number(cashFund) || 0)
-  const countedValue = cashCounted.trim() === '' ? null : Number(cashCounted)
+  const cashFundValue = Math.max(0, parseDecimal(cashFund) || 0)
+  const countedValue = cashCounted.trim() === '' ? null : parseDecimal(cashCounted)
   const expected = (preview?.cashSales ?? 0) + cashFundValue
   const difference =
     countedValue === null || Number.isNaN(countedValue) ? null : countedValue - expected
@@ -260,9 +260,8 @@ export default function CashClosingPage({ onBack }: { onBack: () => void }) {
               <label>
                 Troco que já estava na gaveta (R$)
                 <input
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={cashFund}
                   onChange={(e) => setCashFund(e.target.value)}
                 />
@@ -270,9 +269,8 @@ export default function CashClosingPage({ onBack }: { onBack: () => void }) {
               <label>
                 Dinheiro contado agora (R$)
                 <input
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={cashCounted}
                   onChange={(e) => setCashCounted(e.target.value)}
                   placeholder="Digite o valor contado"
