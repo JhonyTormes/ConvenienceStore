@@ -1090,3 +1090,91 @@ nav {
   font-size: 18px;
   margin: 0;
 }
+
+/* ---------- Configurações ---------- */
+
+.settings-page {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.settings-hint {
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcut-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.shortcut-info strong {
+  font-size: 17px;
+}
+
+.shortcut-info span {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.shortcut-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shortcut-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.shortcut-listening {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.shortcut-success {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.settings-card .form-actions {
+  margin-top: 16px;
+}

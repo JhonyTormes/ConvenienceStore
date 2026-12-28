@@ -8,12 +8,22 @@ import PdvPage from './components/PdvPage'
 import ProductFormModal from './components/ProductFormModal'
 import SalesHistory from './components/SalesHistory'
 import SalesReport from './components/SalesReport'
+import SettingsPage from './components/SettingsPage'
 import StockAdjustModal from './components/StockAdjustModal'
 import { formatCurrency, formatDate, movementTypeLabel, paymentMethodIcon } from './format'
+import { getInitialShortcuts, saveShortcuts, type Shortcuts } from './shortcuts'
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './theme'
 import type { Customer, PaymentMethod, Product, StockMovement } from './types'
 
-type Tab = 'pdv' | 'products' | 'sales' | 'report' | 'movements' | 'customers' | 'payments'
+type Tab =
+  | 'pdv'
+  | 'products'
+  | 'sales'
+  | 'report'
+  | 'movements'
+  | 'customers'
+  | 'payments'
+  | 'settings'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pdv', label: '🛒 Caixa' },
@@ -23,10 +33,12 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'movements', label: '📊 Estoque' },
   { id: 'customers', label: '👥 Clientes' },
   { id: 'payments', label: '💳 Pagamentos' },
+  { id: 'settings', label: '⚙️ Configurações' },
 ]
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [shortcuts, setShortcuts] = useState<Shortcuts>(getInitialShortcuts)
   const [tab, setTab] = useState<Tab>('pdv')
   const [closingOpen, setClosingOpen] = useState(false)
   const [products, setProducts] = useState<Product[] | null>(null)
@@ -55,6 +67,10 @@ export default function App() {
     applyTheme(theme)
     saveTheme(theme)
   }, [theme])
+
+  useEffect(() => {
+    saveShortcuts(shortcuts)
+  }, [shortcuts])
 
   useEffect(() => {
     let cancelled = false
@@ -273,7 +289,7 @@ export default function App() {
           (closingOpen ? (
             <CashClosingPage onBack={() => setClosingOpen(false)} />
           ) : (
-            <PdvPage onOpenClosing={() => setClosingOpen(true)} />
+            <PdvPage shortcuts={shortcuts} onOpenClosing={() => setClosingOpen(true)} />
           ))}
 
         {tab === 'products' && (
@@ -501,6 +517,10 @@ export default function App() {
               usadas em vendas não podem ser excluídas.
             </p>
           </>
+        )}
+
+        {tab === 'settings' && (
+          <SettingsPage shortcuts={shortcuts} onChange={setShortcuts} />
         )}
       </main>
 

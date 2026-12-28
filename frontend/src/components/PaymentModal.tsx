@@ -7,11 +7,18 @@ import Modal from './Modal'
 interface PaymentModalProps {
   total: number
   items: SaleItemRequest[]
+  finalizeKey: string
   onClose: () => void
   onComplete: (sale: Sale) => void
 }
 
-export default function PaymentModal({ total, items, onClose, onComplete }: PaymentModalProps) {
+export default function PaymentModal({
+  total,
+  items,
+  finalizeKey,
+  onClose,
+  onComplete,
+}: PaymentModalProps) {
   const [methods, setMethods] = useState<PaymentMethod[] | null>(null)
   const [methodId, setMethodId] = useState<number | null>(null)
   const [received, setReceived] = useState('')
@@ -119,7 +126,7 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
 
       if (waiting) return
 
-      if (e.key === 'f' || e.key === 'F') {
+      if (e.key.toLowerCase() === finalizeKey) {
         e.preventDefault()
         if (methodId === null) return
         if (isCash) {
@@ -151,7 +158,7 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [waiting, canConfirm, onClose, activeMethods, methodId, isCash, receivedValue, total])
+  }, [waiting, canConfirm, onClose, activeMethods, methodId, isCash, receivedValue, total, finalizeKey])
 
   if (waiting) {
     return (
@@ -252,8 +259,8 @@ export default function PaymentModal({ total, items, onClose, onComplete }: Paym
 
             <p className="field-hint">
               Aperte 1 a {activeMethods.length} para escolher a forma de pagamento e Enter para
-              confirmar. Aperte F para preencher o valor total em Dinheiro ou confirmar a venda nas
-              outras formas.
+              confirmar. Aperte {finalizeKey.toUpperCase()} para preencher o valor total em Dinheiro
+              ou confirmar a venda nas outras formas.
             </p>
           </>
         )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { formatCurrency } from '../format'
+import type { Shortcuts } from '../shortcuts'
 import type { Product, Sale } from '../types'
 import Modal from './Modal'
 import PaymentModal from './PaymentModal'
@@ -12,7 +13,12 @@ interface CartItem {
   quantity: number
 }
 
-export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }) {
+interface PdvPageProps {
+  shortcuts: Shortcuts
+  onOpenClosing: () => void
+}
+
+export default function PdvPage({ shortcuts, onOpenClosing }: PdvPageProps) {
   const [term, setTerm] = useState('')
   const [results, setResults] = useState<Product[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
@@ -36,7 +42,7 @@ export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }
 
   useEffect(() => {
     function handleGlobalKey(e: KeyboardEvent) {
-      if (e.key !== 'f' && e.key !== 'F') return
+      if (e.key.toLowerCase() !== shortcuts.finalize) return
       if (paymentOpen || finishedSale || cart.length === 0) return
       const target = e.target as HTMLElement
       if (target.tagName === 'INPUT' && (target as HTMLInputElement).value.trim() !== '') return
@@ -45,7 +51,7 @@ export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }
     }
     window.addEventListener('keydown', handleGlobalKey)
     return () => window.removeEventListener('keydown', handleGlobalKey)
-  }, [cart.length, paymentOpen, finishedSale])
+  }, [cart.length, paymentOpen, finishedSale, shortcuts.finalize])
 
   useEffect(() => {
     if (mode !== 'product') return
@@ -164,7 +170,7 @@ export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'x' || e.key === 'X') {
+            if (e.key.toLowerCase() === shortcuts.quantity) {
               e.preventDefault()
               setTerm('')
               setMode((m) => (m === 'product' ? 'quantity' : 'product'))
@@ -224,7 +230,7 @@ export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }
         )}
 
         <div className="pdv-help">
-          <p>💡 Digite o nome do produto e toque nele, ou bata o código de barras. Aperte x para digitar a quantidade e f para finalizar a venda.</p>
+          <p>💡 Digite o nome do produto e toque nele, ou bata o código de barras. Aperte {shortcuts.quantity.toUpperCase()} para digitar a quantidade e {shortcuts.finalize.toUpperCase()} para finalizar a venda.</p>
         </div>
       </section>
 
@@ -308,6 +314,7 @@ export default function PdvPage({ onOpenClosing }: { onOpenClosing: () => void }
         <PaymentModal
           total={total}
           items={cart.map((i) => ({ productId: i.productId, quantity: i.quantity }))}
+          finalizeKey={shortcuts.finalize}
           onClose={() => setPaymentOpen(false)}
           onComplete={(sale) => {
             setPaymentOpen(false)
