@@ -1111,6 +1111,63 @@ nav {
   font-size: 15px;
 }
 
+.settings-back {
+  margin-bottom: 16px;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.settings-item-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.settings-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.settings-item-info strong {
+  font-size: 18px;
+}
+
+.settings-item-info span {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.settings-item-arrow {
+  font-size: 28px;
+  color: var(--text-muted);
+}
+
 .shortcut-row {
   display: flex;
   align-items: center;

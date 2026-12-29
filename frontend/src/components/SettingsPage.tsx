@@ -16,6 +16,7 @@ interface SettingsPageProps {
 const ACTIONS = Object.keys(SHORTCUT_LABELS) as ShortcutAction[]
 
 export default function SettingsPage({ shortcuts, onChange }: SettingsPageProps) {
+  const [section, setSection] = useState<'menu' | 'shortcuts'>('menu')
   const [listening, setListening] = useState<ShortcutAction | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -62,9 +63,48 @@ export default function SettingsPage({ shortcuts, onChange }: SettingsPageProps)
     setMessage('Teclas padrão restauradas: F para finalizar e X para quantidade.')
   }
 
+  function openShortcuts() {
+    setSection('shortcuts')
+    setListening(null)
+    setError(null)
+    setMessage(null)
+  }
+
+  function goBack() {
+    setSection('menu')
+    setListening(null)
+    setError(null)
+    setMessage(null)
+  }
+
+  if (section === 'menu') {
+    return (
+      <div className="settings-page">
+        <section className="closing-card settings-card">
+          <h2>⚙️ Configurações</h2>
+          <p className="field-hint settings-hint">Escolha o que deseja configurar.</p>
+
+          <div className="settings-list">
+            <button className="settings-item" onClick={openShortcuts}>
+              <span className="settings-item-icon">⌨️</span>
+              <span className="settings-item-info">
+                <strong>Teclas de função</strong>
+                <span>Escolher as letras usadas para finalizar a venda e digitar a quantidade.</span>
+              </span>
+              <span className="settings-item-arrow">›</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="settings-page">
       <section className="closing-card settings-card">
+        <button className="btn settings-back" onClick={goBack}>
+          ← Voltar
+        </button>
         <h2>⌨️ Teclas de função</h2>
         <p className="field-hint settings-hint">
           Escolha as letras usadas durante a venda. As teclas 1, 2, 3... e Enter continuam
